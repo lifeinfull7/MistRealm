@@ -26,6 +26,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvStatusA: TextView
     private lateinit var ivIconB: ImageView
     private lateinit var tvStatusB: TextView
+    private lateinit var ivCurrentBarIcon: ImageView
+    private lateinit var tvCurrentBarDesc: TextView
     private lateinit var tvRawDebug: TextView
     private lateinit var swMonitor: MaterialSwitch
     private lateinit var swHideAWhenB: MaterialSwitch
@@ -64,6 +66,8 @@ class MainActivity : AppCompatActivity() {
         tvStatusA = findViewById(R.id.tvStatusA)
         ivIconB = findViewById(R.id.ivIconB)
         tvStatusB = findViewById(R.id.tvStatusB)
+        ivCurrentBarIcon = findViewById(R.id.ivCurrentBarIcon)
+        tvCurrentBarDesc = findViewById(R.id.tvCurrentBarDesc)
         tvRawDebug = findViewById(R.id.tvRawDebug)
         swMonitor = findViewById(R.id.swMonitor)
         swHideAWhenB = findViewById(R.id.swHideAWhenB)
@@ -170,8 +174,6 @@ class MainActivity : AppCompatActivity() {
         val snap = StatusProbe.snapshot(this)
         val hideAWhenB = Prefs.isHideAWhenBActive(this)
         val running = StatusMonitorService.isRunning
-        val showB = snap.isLockdownActive
-        val showA = snap.isVpnActive && !(hideAWhenB && snap.isLockdownActive)
 
         val activeColor = ContextCompat.getColor(this, R.color.accent_active)
         val inactiveColor = ContextCompat.getColor(this, R.color.icon_inactive)
@@ -184,24 +186,39 @@ class MainActivity : AppCompatActivity() {
 
         tvServiceState.text = if (running) "监测服务：运行中（纯离线）" else "监测服务：未运行"
 
-        ivIconA.imageTintList = ColorStateList.valueOf(if (showA) activeColor else inactiveColor)
-        tvStatusA.text = when {
-            !snap.isVpnActive -> "未连接（状态栏不显示）"
-            hideAWhenB && snap.isLockdownActive -> "已连接（因开启 B 已被规则隐藏）"
-            else -> "已连接（状态栏显示空心圆环）"
-        }
+        ivIconA.imageTintList = ColorStateList.valueOf(if (snap.isVpnActive) activeColor else inactiveColor)
+        tvStatusA.text = if (snap.isVpnActive) "已连接" else "未连接"
 
-        ivIconB.imageTintList = ColorStateList.valueOf(if (showB) activeColor else inactiveColor)
-        tvStatusB.text = if (showB) {
-            "已开启（状态栏显示双竖线）"
-        } else {
-            "未开启（状态栏不显示）"
+        ivIconB.imageTintList = ColorStateList.valueOf(if (snap.isLockdownActive) activeColor else inactiveColor)
+        tvStatusB.text = if (snap.isLockdownActive) "已开启" else "未开启"
+
+        when {
+            snap.isVpnActive && snap.isLockdownActive && !hideAWhenB -> {
+                ivCurrentBarIcon.setImageResource(R.drawable.ic_stat_ring_bars)
+                ivCurrentBarIcon.imageTintList = ColorStateList.valueOf(activeColor)
+                tvCurrentBarDesc.text = "状态栏当前显示：○ ||（并存合体图标）"
+            }
+            snap.isLockdownActive -> {
+                ivCurrentBarIcon.setImageResource(R.drawable.ic_stat_bars)
+                ivCurrentBarIcon.imageTintList = ColorStateList.valueOf(activeColor)
+                tvCurrentBarDesc.text = "状态栏当前显示：||（双竖线）"
+            }
+            snap.isVpnActive -> {
+                ivCurrentBarIcon.setImageResource(R.drawable.ic_stat_ring)
+                ivCurrentBarIcon.imageTintList = ColorStateList.valueOf(activeColor)
+                tvCurrentBarDesc.text = "状态栏当前显示：○（空心圆环）"
+            }
+            else -> {
+                ivCurrentBarIcon.setImageResource(R.drawable.ic_stat_ring_bars)
+                ivCurrentBarIcon.imageTintList = ColorStateList.valueOf(inactiveColor)
+                tvCurrentBarDesc.text = "状态栏当前显示：无"
+            }
         }
 
         tvRuleDesc.text = if (hideAWhenB) {
-            "当前策略：开启 B 时隐藏 A（仅保留双竖线）"
+            "模式 1：开 VPN 显示 ○，开阻断变为 ||"
         } else {
-            "当前策略：A 与 B 独立并存（可同时显示）"
+            "模式 2：开 VPN 显示 ○，开阻断在旁边并存显示 ○ ||"
         }
 
         tvRawDebug.text = if (snap.lockdownError != null) {

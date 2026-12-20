@@ -23,12 +23,13 @@ class StatusMonitorService : Service() {
 
     companion object {
         const val CHANNEL_KEEPALIVE = "ch_keepalive"
-        const val CHANNEL_ICON_A = "ch_icon_a"
-        const val CHANNEL_ICON_B = "ch_icon_b"
+        const val CHANNEL_STATUS_ICON = "ch_status_icon"
 
         const val NOTIF_ID_KEEPALIVE = 1001
-        const val NOTIF_ID_ICON_A = 2001
-        const val NOTIF_ID_ICON_B = 2002
+        const val NOTIF_ID_STATUS = 2001
+
+        // Cleanup old v1.0.0 notification ID if upgraded in-place
+        private const val LEGACY_NOTIF_ID_B = 2002
 
         const val ACTION_START = "com.local.statusmark.ACTION_START"
         const val ACTION_REFRESH = "com.local.statusmark.ACTION_REFRESH"
@@ -184,21 +185,33 @@ class StatusMonitorService : Service() {
         val lockdownActive = snap.isLockdownActive
         val hideAWhenB = Prefs.isHideAWhenBActive(this)
 
-        val showB = lockdownActive
-        val showA = vpnActive && !(hideAWhenB && lockdownActive)
-
         val nm = getSystemService(NotificationManager::class.java)
         if (nm != null) {
-            if (showA) {
-                nm.notify(NOTIF_ID_ICON_A, buildIconANotification())
-            } else {
-                nm.cancel(NOTIF_ID_ICON_A)
+            nm.cancel(LEGACY_NOTIF_ID_B)
+
+            val iconRes: Int? = when {
+                vpnActive && lockdownActive -> {
+                    if (hideAWhenB) R.drawable.ic_stat_bars else R.drawable.ic_stat_ring_bars
+                }
+                lockdownActive -> R.drawable.ic_stat_bars
+                vpnActive -> R.drawable.ic_stat_ring
+                else -> null
             }
 
-            if (showB) {
-                nm.notify(NOTIF_ID_ICON_B, buildIconBNotification())
+            if (iconRes != null) {
+                val title = when (iconRes) {
+                    R.drawable.ic_stat_ring_bars -> "状态 A + B"
+                    R.drawable.ic_stat_bars -> "状态 B"
+                    else -> "状态 A"
+                }
+                val text = when (iconRes) {
+                    R.drawable.ic_stat_ring_bars -> "通道已激活 · 阻断已锁定"
+                    R.drawable.ic_stat_bars -> "阻断已锁定"
+                    else -> "通道已激活"
+                }
+                nm.notify(NOTIF_ID_STATUS, buildStatusNotification(iconRes, title, text))
             } else {
-                nm.cancel(NOTIF_ID_ICON_B)
+                nm.cancel(NOTIF_ID_STATUS)
             }
         }
 
@@ -207,8 +220,8 @@ class StatusMonitorService : Service() {
 
     private fun cancelStatusIcons() {
         val nm = getSystemService(NotificationManager::class.java)
-        nm?.cancel(NOTIF_ID_ICON_A)
-        nm?.cancel(NOTIF_ID_ICON_B)
+        nm?.cancel(NOTIF_ID_STATUS)
+        nm?.cancel(LEGACY_NOTIF_ID_B)
     }
 
     private fun sendStateBroadcast() {
@@ -224,31 +237,19 @@ class StatusMonitorService : Service() {
             "后台保活",
             NotificationManager.IMPORTANCE_MIN
         ).apply {
-            description = "维持后台状态监测运行（可在系统通知中关闭其状态栏显示）"
+            description = "维持后台监测运行（建议在通知设置中关闭其状态栏图标）"
             setShowBadge(false)
             enableLights(false)
             enableVibration(false)
             setSound(null, null)
         }
 
-        val chIconA = NotificationChannel(
-            CHANNEL_ICON_A,
-            "图标 A（空心圆环）",
+        val chStatus = NotificationChannel(
+            CHANNEL_STATUS_ICON,
+            "状态图标（○ / || / ○||）",
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "通道激活时在状态栏显示空心圆环"
-            setShowBadge(false)
-            enableLights(false)
-            enableVibration(false)
-            setSound(null, null)
-        }
-
-        val chIconB = NotificationChannel(
-            CHANNEL_ICON_B,
-            "图标 B（双竖线）",
-            NotificationManager.IMPORTANCE_LOW
-        ).apply {
-            description = "阻断开启时在状态栏显示双竖线"
+            description = "在状态栏实时显示通道与阻断状态图标"
             setShowBadge(false)
             enableLights(false)
             enableVibration(false)
@@ -256,8 +257,7 @@ class StatusMonitorService : Service() {
         }
 
         nm.createNotificationChannel(chKeepalive)
-        nm.createNotificationChannel(chIconA)
-        nm.createNotificationChannel(chIconB)
+        nm.createNotificationChannel(chStatus)
     }
 
     private fun mainPendingIntent(): PendingIntent {
@@ -280,40 +280,20 @@ class StatusMonitorService : Service() {
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setShowWhen(false)
-            .setGroup("grp_keepalive")
-            .setSortKey("9")
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setContentIntent(mainPendingIntent())
             .build()
     }
 
-    private fun buildIconANotification(): Notification {
-        return NotificationCompat.Builder(this, CHANNEL_ICON_A)
-            .setSmallIcon(R.drawable.ic_stat_ring)
-            .setContentTitle("状态 A")
-            .setContentText("已激活")
+    private fun buildStatusNotification(iconRes: Int, title: String, text: String): Notification {
+        return NotificationCompat.Builder(this, CHANNEL_STATUS_ICON)
+            .setSmallIcon(iconRes)
+            .setContentTitle(title)
+            .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setShowWhen(false)
-            .setGroup("grp_state_a")
-            .setSortKey("1")
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setContentIntent(mainPendingIntent())
-            .build()
-    }
-
-    private fun buildIconBNotification(): Notification {
-        return NotificationCompat.Builder(this, CHANNEL_ICON_B)
-            .setSmallIcon(R.drawable.ic_stat_bars)
-            .setContentTitle("状态 B")
-            .setContentText("已锁定")
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setSilent(true)
-            .setShowWhen(false)
-            .setGroup("grp_state_b")
-            .setSortKey("2")
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(mainPendingIntent())
             .build()
