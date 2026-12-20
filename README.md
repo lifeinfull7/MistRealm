@@ -1,2 +1,12 @@
-# MistRealm
-VPN and network status detection for Android.
+# 静标 (StatusMark)
+
+纯离线、无联网权限的 Android 状态栏双图标监测工具。
+
+## 功能说明
+- **状态 A（空心圆环）**：检测到通道激活（VPN 连接）时显示。
+- **状态 B（双竖线）**：检测到系统锁定开关（`always_on_vpn_lockdown = 1`）时显示。
+- **独立双图标**：A 与 B 使用独立通知渠道和独立分组，可同时显示在状态栏。
+- **互斥开关**：支持在 App 内开启「开 B 时隐藏 A」（开启后，两者同时触发时仅显示双竖线，隐藏空心圆环）。
+
+## GitHub Actions 编译
+将本压缩包解压后推送到 GitHub 仓库，在 **Actions** 页面等待构建完成，下载 `StatusMark-v1.0.0-APK` 即可直接安装。
