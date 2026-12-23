@@ -11,14 +11,23 @@ android {
         applicationId = "com.local.statusmark"
         minSdk = 26
         targetSdk = 33
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = file("release.p12")
+            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "wubiao2026"
+            keyAlias = System.getenv("KEY_ALIAS") ?: "wubiao"
+            keyPassword = System.getenv("KEY_PASSWORD") ?: "wubiao2026"
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
