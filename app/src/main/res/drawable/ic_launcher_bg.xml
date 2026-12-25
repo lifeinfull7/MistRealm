@@ -4,16 +4,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Deep misty slate base -->
+    <!-- Bright warm ivory base -->
     <path
-        android:fillColor="#FF1E293B"
+        android:fillColor="#FFFDF9F3"
         android:pathData="M0,0 H108 V108 H0 Z" />
-    <!-- Soft upper mist layer -->
+    <!-- Soft warm sunlit mist wave -->
     <path
-        android:fillColor="#FF28374E"
-        android:pathData="M0,0 H108 V58 Q72,72 36,56 Q16,47 0,54 Z" />
-    <!-- Subtle luminous mist glow -->
+        android:fillColor="#FFF5E9DA"
+        android:pathData="M0,0 H108 V56 Q74,70 38,54 Q18,45 0,52 Z" />
+    <!-- Gentle warm glow behind symbol -->
     <path
-        android:fillColor="#1A94A3B8"
+        android:fillColor="#4DFFD8B5"
         android:pathData="M54,18 A36,36 0 1,0 54,90 A36,36 0 1,0 54,18 Z" />
 </vector>

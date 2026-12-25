@@ -4,13 +4,13 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Frosted outer ring centered in safe zone -->
+    <!-- Warm terracotta-amber outer ring -->
     <path
-        android:fillColor="#FFF1F5F9"
+        android:fillColor="#FFE07A5F"
         android:fillType="evenOdd"
         android:pathData="M54,28 A26,26 0 1,0 54,80 A26,26 0 1,0 54,28 Z M54,34.5 A19.5,19.5 0 1,1 54,73.5 A19.5,19.5 0 1,1 54,34.5 Z" />
-    <!-- Misty ice-blue dual vertical bars centered inside -->
+    <!-- Warm amber-gold dual vertical bars centered inside -->
     <path
-        android:fillColor="#FF93C5FD"
+        android:fillColor="#FFF2A65A"
         android:pathData="M45.5,43.5 H50.8 V64.5 H45.5 Z M57.2,43.5 H62.5 V64.5 H57.2 Z" />
 </vector>
