@@ -4,16 +4,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Bright warm ivory base -->
+    <!-- Warm cream sky base -->
     <path
-        android:fillColor="#FFFDF9F3"
+        android:fillColor="#FFFFFBF5"
         android:pathData="M0,0 H108 V108 H0 Z" />
-    <!-- Soft warm sunlit mist wave -->
+    <!-- Soft warm sand mist band -->
     <path
-        android:fillColor="#FFF5E9DA"
-        android:pathData="M0,0 H108 V56 Q74,70 38,54 Q18,45 0,52 Z" />
-    <!-- Gentle warm glow behind symbol -->
+        android:fillColor="#FFF4E7D6"
+        android:pathData="M0,62 Q34,54 54,62 T108,62 V108 H0 Z" />
+    <!-- Gentle amber horizon glow -->
     <path
-        android:fillColor="#4DFFD8B5"
-        android:pathData="M54,18 A36,36 0 1,0 54,90 A36,36 0 1,0 54,18 Z" />
+        android:fillColor="#59FAD2A7"
+        android:pathData="M0,74 Q54,64 108,74 V108 H0 Z" />
 </vector>
